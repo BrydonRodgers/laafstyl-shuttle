@@ -160,7 +160,7 @@
  ]
 }
 </script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which areas do you cover?", "acceptedAnswer": {"@type": "Answer", "text": "We run shuttle rides around Langebaan, Saldanha, Vredenburg, Hopefield, Malmesbury and Cape Town (airport and city). Not sure about your route? Message us on WhatsApp and we will confirm."}}, {"@type": "Question", "name": "How fast will my booking be confirmed?", "acceptedAnswer": {"@type": "Answer", "text": "We aim to confirm every booking on WhatsApp within 30 minutes during operating hours (5am to 10pm, 7 days a week), and send your driver's details."}}, {"@type": "Question", "name": "How do I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Payment is on arrival, in cash or by EFT. There is nothing to pay online and no hidden fees."}}, {"@type": "Question", "name": "How is the fare worked out?", "acceptedAnswer": {"@type": "Answer", "text": "Fares are per kilometre (R14/km up to 25 km, R11/km for 26 to 75 km, R9/km from 76 km), with a minimum fare of R80. Return trips add 30%, and extra passengers add a small fixed amount. The calculator above shows your exact estimate."}}, {"@type": "Question", "name": "Can I book for the same day?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. For urgent or same-day trips, message us directly on WhatsApp so we can confirm as quickly as possible."}}, {"@type": "Question", "name": "What if I need to change or cancel my booking?", "acceptedAnswer": {"@type": "Answer", "text": "Message us on the same WhatsApp chat as soon as your plans change, and we will sort it out with you."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which areas do you cover?", "acceptedAnswer": {"@type": "Answer", "text": "We run shuttle rides around Langebaan, Saldanha, Vredenburg, Hopefield, Malmesbury and Cape Town (airport and city). Not sure about your route? Message us on WhatsApp and we will confirm."}}, {"@type": "Question", "name": "How fast will my booking be confirmed?", "acceptedAnswer": {"@type": "Answer", "text": "We aim to confirm every booking on WhatsApp within 30 minutes during operating hours (5am to 10pm, 7 days a week), and send your driver's details."}}, {"@type": "Question", "name": "How do I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Payment is on arrival, in cash or by EFT. There is nothing to pay online and no hidden fees."}}, {"@type": "Question", "name": "How is the fare worked out?", "acceptedAnswer": {"@type": "Answer", "text": "Fares are per kilometre (R14/km up to 25 km, R11/km for 26 to 75 km, R9/km from 76 km), with a minimum fare of R80. Return trips add 30%, extra passengers add a small fixed amount, and on-season dates (1 December to 15 January, Easter and public-holiday long weekends) add 20%. The calculator above shows your exact estimate."}}, {"@type": "Question", "name": "Can I book for the same day?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. For urgent or same-day trips, message us directly on WhatsApp so we can confirm as quickly as possible."}}, {"@type": "Question", "name": "What if I need to change or cancel my booking?", "acceptedAnswer": {"@type": "Answer", "text": "Message us on the same WhatsApp chat as soon as your plans change, and we will sort it out with you."}}]}</script>
 
 <link rel="preload" as="image" href="/assets/shuttle-poster.jpg" fetchpriority="high">
 <noscript><style>#routePath{stroke-dasharray:none!important;stroke-dashoffset:0!important}.town,#van{opacity:1!important}
@@ -488,6 +488,7 @@ section[id]{scroll-margin-top:72px}
     <div class="calc-card">
       <div class="fr"><label class="fl" for="c-pickup">Pickup Location</label><input type="text" class="fi" id="c-pickup" placeholder="e.g. Saldanha Town Centre" oninput="onRouteInput()"></div>
       <div class="fr"><label class="fl" for="c-drop">Drop-off Location</label><input type="text" class="fi" id="c-drop" placeholder="e.g. Vredenburg Mall" oninput="onRouteInput()"></div>
+      <div class="fr"><label class="fl" for="c-date">Travel date</label><input type="date" class="fi" id="c-date" onchange="calc()"><div class="hint" id="c-date-hint">On-season dates (1 Dec – 15 Jan, Easter and long weekends) are +20%.</div></div>
       <div class="fr">
         <label class="fl" for="c-km">Distance (km) <span id="c-km-auto" style="display:none;color:var(--gt);font-weight:600;text-transform:none;letter-spacing:0">· auto-calculated</span></label>
         <input type="number" class="fi" id="c-km" placeholder="Enter pickup + drop-off above, or type km directly" min="1" max="500" step="0.5" oninput="onKmManualEdit()">
@@ -522,6 +523,7 @@ section[id]{scroll-margin-top:72px}
         <div class="brow" id="b-min-row" style="display:none"><span>Minimum fare applied</span><span style="color:var(--sa-gold)">R80</span></div>
         <div class="brow" id="b-pax-row" style="display:none"><span>Extra passengers</span><span id="b-pax">—</span></div>
         <div class="brow" id="b-ret-row" style="display:none"><span>Return trip</span><span id="b-ret">—</span></div>
+        <div class="brow" id="b-season-row" style="display:none"><span>On-season (+20%)</span><span id="b-season" style="color:var(--sa-gold)">—</span></div>
         <div class="brow tot"><span>Total</span><span id="b-tot">—</span></div>
       </div>
       <button class="btn-p" id="calc-book-btn" onclick="bookFromCalc()" disabled style="width:100%;justify-content:center;margin-top:12px">Book This Trip via WhatsApp</button>
@@ -557,7 +559,7 @@ section[id]{scroll-margin-top:72px}
     </div>
   </div>
   <div class="pricing-footer">
-    <strong>Minimum fare R80</strong> · <strong>Extra passengers</strong> (first passenger included): +R25 for trips 0–50km (max 4 passengers), +R50 for 51–100km, +R100 for 101–150km, doubling every further 50km · Payment on arrival — cash or EFT · <strong>Operating hours: 5:00am – 10:00pm daily</strong> · Return trips charged at +30% of one-way fare. Quotes valid for same-day bookings.
+    <strong>Minimum fare R80</strong> · <strong>Extra passengers</strong> (first passenger included): +R25 for trips 0–50km (max 4 passengers), +R50 for 51–100km, +R100 for 101–150km, doubling every further 50km · Payment on arrival — cash or EFT · <strong>Operating hours: 5:00am – 10:00pm daily</strong> · Return trips charged at +30% of one-way fare · <strong>On-season +20%</strong> (1 Dec – 15 Jan, Easter weekend and public-holiday long weekends); off-season at the rates above. Quotes valid for same-day bookings.
   </div>
 </section>
 
@@ -610,7 +612,7 @@ section[id]{scroll-margin-top:72px}
 </section>
 <section class="sec" id="faq">
   <h2 class="stitle">Frequently asked questions</h2>
-  <div class="faq"><details class="faq-i"><summary>Which areas do you cover?</summary><p>We run shuttle rides around Langebaan, Saldanha, Vredenburg, Hopefield, Malmesbury and Cape Town (airport and city). Not sure about your route? Message us on WhatsApp and we will confirm.</p></details><details class="faq-i"><summary>How fast will my booking be confirmed?</summary><p>We aim to confirm every booking on WhatsApp within 30 minutes during operating hours (5am to 10pm, 7 days a week), and send your driver&#x27;s details.</p></details><details class="faq-i"><summary>How do I pay?</summary><p>Payment is on arrival, in cash or by EFT. There is nothing to pay online and no hidden fees.</p></details><details class="faq-i"><summary>How is the fare worked out?</summary><p>Fares are per kilometre (R14/km up to 25 km, R11/km for 26 to 75 km, R9/km from 76 km), with a minimum fare of R80. Return trips add 30%, and extra passengers add a small fixed amount. The calculator above shows your exact estimate.</p></details><details class="faq-i"><summary>Can I book for the same day?</summary><p>Yes. For urgent or same-day trips, message us directly on WhatsApp so we can confirm as quickly as possible.</p></details><details class="faq-i"><summary>What if I need to change or cancel my booking?</summary><p>Message us on the same WhatsApp chat as soon as your plans change, and we will sort it out with you.</p></details></div>
+  <div class="faq"><details class="faq-i"><summary>Which areas do you cover?</summary><p>We run shuttle rides around Langebaan, Saldanha, Vredenburg, Hopefield, Malmesbury and Cape Town (airport and city). Not sure about your route? Message us on WhatsApp and we will confirm.</p></details><details class="faq-i"><summary>How fast will my booking be confirmed?</summary><p>We aim to confirm every booking on WhatsApp within 30 minutes during operating hours (5am to 10pm, 7 days a week), and send your driver&#x27;s details.</p></details><details class="faq-i"><summary>How do I pay?</summary><p>Payment is on arrival, in cash or by EFT. There is nothing to pay online and no hidden fees.</p></details><details class="faq-i"><summary>How is the fare worked out?</summary><p>Fares are per kilometre (R14/km up to 25 km, R11/km for 26 to 75 km, R9/km from 76 km), with a minimum fare of R80. Return trips add 30%, extra passengers add a small fixed amount, and on-season dates (1 December to 15 January, Easter and public-holiday long weekends) add 20%. The calculator above shows your exact estimate.</p></details><details class="faq-i"><summary>Can I book for the same day?</summary><p>Yes. For urgent or same-day trips, message us directly on WhatsApp so we can confirm as quickly as possible.</p></details><details class="faq-i"><summary>What if I need to change or cancel my booking?</summary><p>Message us on the same WhatsApp chat as soon as your plans change, and we will sort it out with you.</p></details></div>
 </section>
 
 </main>
@@ -668,10 +670,51 @@ document.addEventListener('click', e => {
 });
 
 // ── FARE CALCULATOR ──────────────────────────
-let _km=0, _total=0, _pickup='', _drop='';
+let _km=0, _total=0, _pickup='', _drop='', _onSeason=false;
 let _kmAuto=false, _routeTimer=null, _routeSeq=0;
 
 function rate(km){ return km<=25?14:km<=75?11:9 }
+
+// ── ON-SEASON / OFF-SEASON ───────────────────
+// On-season (+20%): 1 Dec - 15 Jan, Good Friday - Easter Monday, and any
+// Fri-Mon weekend touching a public holiday on the Friday or Monday
+// (Sunday holidays move to Monday). All other dates are off-season.
+const SEASON_UPLIFT = 0.20;
+function _ymd(d){ return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() }
+function _addDays(d,n){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()+n); return x }
+function easterSunday(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+        h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+        mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;
+  return new Date(y,mo-1,da);
+}
+function saHolidays(y){
+  const set=new Set();
+  [[1,1],[3,21],[4,27],[5,1],[6,16],[8,9],[9,24],[12,16],[12,25],[12,26]].forEach(([m,d])=>{
+    const dt=new Date(y,m-1,d); set.add(_ymd(dt)); if(dt.getDay()===0) set.add(_ymd(_addDays(dt,1)));
+  });
+  const es=easterSunday(y); set.add(_ymd(_addDays(es,-2))); set.add(_ymd(_addDays(es,1)));
+  return set;
+}
+function isOnSeason(d){
+  const m=d.getMonth()+1, day=d.getDate();
+  if(m===12 || (m===1 && day<=15)) return true;
+  const es=easterSunday(d.getFullYear()), t=_addDays(d,0).getTime();
+  if(t>=_addDays(es,-2).getTime() && t<=_addDays(es,1).getTime()) return true;
+  const hol=saHolidays(d.getFullYear());
+  if(hol.has(_ymd(d))) return true;
+  const dow=d.getDay(); // Fri=5 Sat=6 Sun=0 Mon=1
+  const back={5:0,6:1,0:2,1:3}[dow];
+  if(back===undefined) return false;
+  const fri=_addDays(d,-back), mon=_addDays(fri,3);
+  const hf=saHolidays(fri.getFullYear()), hm=saHolidays(mon.getFullYear());
+  return hf.has(_ymd(fri)) || hm.has(_ymd(mon));
+}
+function travelDate(){
+  const v=document.getElementById('c-date').value;
+  if(!v) return new Date();
+  const [y,mo,da]=v.split('-').map(Number); return new Date(y,mo-1,da);
+}
 
 // ── AUTO-DISTANCE (free geocoding + routing, no API key) ─
 // Nominatim (OpenStreetMap) geocodes pickup/drop-off text, biased to the
@@ -771,8 +814,11 @@ function calc(){
   const retAdd  = isRet ? Math.round(base * .3) : 0;
   const paxFee  = extraPaxFee(km);
   const paxAdd  = (pax - 1) * paxFee;
-  const total   = Math.floor((base + retAdd + paxAdd) / 10) * 10; // round down to nearest R10
-  _total = total;
+  const onSeason = isOnSeason(travelDate());
+  const sub     = base + retAdd + paxAdd;
+  const seasonAdd = onSeason ? Math.round(sub * SEASON_UPLIFT) : 0;
+  const total   = Math.floor((sub + seasonAdd) / 10) * 10; // round down to nearest R10
+  _total = total; _onSeason = onSeason;
 
   if(overPaxLimit){
     amtEl.textContent = 'R—';
@@ -783,7 +829,9 @@ function calc(){
   }
 
   amtEl.textContent = 'R' + total;
-  estEl.textContent = `${km}km · R${r}/km${pax>1?' · '+pax+' passengers':''}`;
+  estEl.textContent = `${km}km · R${r}/km${pax>1?' · '+pax+' passengers':''} · ${onSeason?'on-season':'off-season'}`;
+  document.getElementById('b-season').textContent = 'R' + seasonAdd;
+  document.getElementById('b-season-row').style.display = onSeason ? '' : 'none';
   document.getElementById('b-km').textContent   = km + ' km';
   document.getElementById('b-rate').textContent = 'R' + r + '/km';
   document.getElementById('b-base').textContent = 'R' + Math.round(km * r);
@@ -810,6 +858,7 @@ function bookFromCalc(){
 📏 Distance: ${_km}km
 👥 Passengers: ${pax}
 🔄 Trip: ${type==='return'?'Return':'One way'}
+📅 Date: ${document.getElementById('c-date').value||'Not set'} (${_onSeason?'on-season':'off-season'})
 💰 Estimated fare: R${_total}
 
 Please confirm this booking.`;
