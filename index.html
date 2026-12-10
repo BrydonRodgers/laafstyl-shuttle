@@ -721,16 +721,38 @@ function travelDate(){
 // Western Cape / South African West Coast. OSRM's public routing server
 // then returns real driving distance between the two points. Falls back
 // silently to manual km entry if either lookup fails or is ambiguous.
-async function geocodeZA(query){
-  if(!query || query.trim().length<3) return null;
+// Places OpenStreetMap doesn't know (lodges, farms). Matched by name before
+// Nominatim is asked. Coordinates from the venue's own published GPS.
+const KNOWN_PLACES = [
+  { keys:['thali thali','thalithali'], lat:-33.03612, lon:18.15119 }, // Thali Thali Game Lodge, off R27
+];
+function normPlace(q){ return q.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+
+async function nominatim(q, bounded){
   const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=za'
-    + '&viewbox=17.5,-32.5,19.0,-33.5&bounded=0'
-    + '&q=' + encodeURIComponent(query + ', Western Cape, South Africa');
+    + '&viewbox=17.5,-32.5,19.0,-33.5&bounded=' + (bounded?1:0)
+    + '&q=' + encodeURIComponent(q);
   const res = await fetch(url, { headers: { 'Accept':'application/json' } });
   if(!res.ok) return null;
   const data = await res.json();
   if(!data || !data.length) return null;
   return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+}
+
+async function geocodeZA(query){
+  if(!query || query.trim().length<3) return null;
+  const n = normPlace(query);
+  const known = KNOWN_PLACES.find(p => p.keys.some(k => n.includes(k)));
+  if(known) return { lat: known.lat, lon: known.lon };
+  // Pasted coordinates or a Google Maps link ("-33.03, 18.15" or ".../@-33.03,18.15,...")
+  const m = query.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+  if(m){
+    const lat = parseFloat(m[1]), lon = parseFloat(m[2]);
+    if(lat<-22 && lat>-35 && lon>16 && lon<33) return { lat, lon };
+  }
+  // 1) full text with region; 2) raw text, limited to the West Coast area
+  return (await nominatim(query + ', Western Cape, South Africa', false))
+      || (await nominatim(query, true));
 }
 
 async function routeKm(a, b){
@@ -766,7 +788,7 @@ async function autoCalcDistance(pickup, drop){
     const [a, b] = await Promise.all([geocodeZA(pickup), geocodeZA(drop)]);
     if(seq!==_routeSeq) return; // a newer request superseded this one
     if(!a || !b){
-      hint.textContent = "Couldn't find one of those locations — enter km manually.";
+      hint.textContent = "Couldn't find one of those locations — paste a Google Maps pin link or enter km manually.";
       return;
     }
     const km = await routeKm(a, b);
