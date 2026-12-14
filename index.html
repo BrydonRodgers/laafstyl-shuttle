@@ -275,6 +275,14 @@ nav{position:fixed;top:5px;left:0;right:0;z-index:299;height:56px;display:flex;a
 .breakdown{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin:18px 0;display:none}
 .brow{display:flex;justify-content:space-between;font-size:13px;padding:4px 0}
 .brow.tot{font-weight:700;font-size:15px;border-top:1px solid var(--border);margin-top:6px;padding-top:10px;color:var(--gt)}
+.est-mail{margin-top:18px;padding-top:16px;border-top:1px solid var(--border);position:relative}
+.est-mail-h{font-weight:700;font-size:15px;margin-bottom:2px}
+.est-mail-s{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.45}
+.est-choice{display:flex;gap:8px;margin-bottom:12px}
+.est-opt{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--border);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.est-opt.on{border-color:var(--gt);color:var(--gt);box-shadow:0 0 0 1px var(--gt)}
+.est-consent{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--muted);line-height:1.45;margin-top:4px;min-height:44px}
+.est-consent input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--gt)}
 .wa-note{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-top:10px;justify-content:center;text-align:center}
 .min-fare-note{font-size:11px;color:var(--muted);text-align:center;margin-top:8px;padding:6px 10px;background:rgba(255,182,18,.05);border-radius:6px;border:1px solid rgba(255,182,18,.1)}
 
@@ -530,6 +538,22 @@ section[id]{scroll-margin-top:72px}
       </div>
       <button class="btn-p" id="calc-book-btn" onclick="bookFromCalc()" disabled style="width:100%;justify-content:center;margin-top:12px">Book This Trip via WhatsApp</button>
       <div class="wa-note">📱 Opens WhatsApp — driver confirms within 30 min</div>
+      <div class="est-mail" id="est-mail">
+        <div class="est-mail-h">Get this estimate</div>
+        <div class="est-mail-s">Choose where you want it.</div>
+        <div class="est-choice">
+          <button type="button" class="est-opt on" id="e-opt-wa" aria-pressed="true" onclick="setChannel('wa')">💬 WhatsApp</button>
+          <button type="button" class="est-opt" id="e-opt-email" aria-pressed="false" onclick="setChannel('email')">✉️ Email</button>
+        </div>
+        <div class="fr"><label class="fl" for="e-name">Your name (optional)</label><input type="text" class="fi" id="e-name" autocomplete="name" maxlength="80"></div>
+        <div class="fr" id="e-phone-row"><label class="fl" for="e-phone">WhatsApp number</label><input type="tel" class="fi" id="e-phone" autocomplete="tel" inputmode="tel" placeholder="082 123 4567" maxlength="30"></div>
+        <div class="fr" id="e-email-row" style="display:none"><label class="fl" for="e-email">Email address</label><input type="email" class="fi" id="e-email" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="120"></div>
+        <div class="fr"><label class="fl" for="e-stops">Extra stops? (optional)</label><input type="text" class="fi" id="e-stops" maxlength="200" placeholder="e.g. stop in Vredenburg on the way"><div class="est-mail-s" style="margin-top:6px">Extra stops are priced by your driver, so the estimate will say it's the direct route only.</div></div>
+        <input type="text" id="e-site" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <label class="est-consent"><input type="checkbox" id="e-consent"> <span>I agree LaafStyl Shuttle may store my details and contact me about this trip.</span></label>
+        <button class="btn-s" id="e-btn" type="button" onclick="sendEstimate()" style="width:100%;justify-content:center;margin-top:10px">💬 Get it on WhatsApp</button>
+        <div class="book-status" id="estat"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -603,8 +627,11 @@ section[id]{scroll-margin-top:72px}
           <option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option>
         </select>
       </div>
+      <div class="fr"><label class="fl" for="b-email">Email (optional, for a copy)</label><input type="email" class="fi" id="b-email" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="120"></div>
       <div class="fr full"><label class="fl" for="b-notes">Special Requests (optional)</label><textarea class="fta" id="b-notes" placeholder="e.g. baby seat, lots of luggage, wheelchair accessible, airport terminal…"></textarea></div>
     </div>
+    <input type="text" id="b-site" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <div class="est-mail-s" style="margin-top:14px">By booking you agree we may store your details and contact you about this trip.</div>
     <div style="margin-top:22px">
       <button class="btn-p" id="book-btn" onclick="submitBooking()" style="width:100%;justify-content:center;font-size:16px;padding:16px">📱 Book Now via WhatsApp</button>
       <div class="wa-note" style="margin-top:10px">Your booking goes directly to our coordinator — confirmation within 30 min</div>
@@ -900,6 +927,69 @@ Please confirm this booking.`;
   window.open(`https://wa.me/${COORDINATOR}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
+
+// ── LEAD API (estimate email + owner alert) ──
+const LEAD_API = 'https://shuttle-api.laafstyl.org/api/shuttle/lead';
+async function postLead(payload){
+  const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 12000);
+  try{
+    const r = await fetch(LEAD_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctl.signal});
+    const j = await r.json().catch(()=>({}));
+    return {ok:r.ok && j.ok, error:j.error, ref:j.ref};
+  }catch(e){ return {ok:false, error:'network'}; }
+  finally{ clearTimeout(t); }
+}
+let _channel = 'wa';
+function setChannel(ch){
+  _channel = ch;
+  const wa = ch==='wa';
+  document.getElementById('e-phone-row').style.display = wa ? '' : 'none';
+  document.getElementById('e-email-row').style.display = wa ? 'none' : '';
+  [['e-opt-wa',wa],['e-opt-email',!wa]].forEach(([id,on])=>{
+    const el=document.getElementById(id); el.classList.toggle('on',on); el.setAttribute('aria-pressed',on?'true':'false');
+  });
+  document.getElementById('e-btn').textContent = wa ? '💬 Get it on WhatsApp' : '✉️ Email me this estimate';
+  document.getElementById('estat').style.display = 'none';
+}
+async function sendEstimate(){
+  const st = document.getElementById('estat'), btn = document.getElementById('e-btn');
+  const show = (m,c)=>{ st.textContent=m; st.className='book-status '+c; st.style.display='block'; };
+  const wa = _channel==='wa';
+  const field = document.getElementById(wa?'e-phone':'e-email');
+  const value = field.value.trim();
+  if(!_km || _km<=0 || !_pickup || !_drop || !_total){ show('⚠️ Enter pickup, drop-off and distance above first.','bs-warn'); return; }
+  const valid = wa ? value.replace(/\D/g,'').length>=9 : /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(value);
+  if(!valid){ field.classList.add('err'); show(wa?'⚠️ Please enter your WhatsApp number.':'⚠️ Please enter a valid email address.','bs-warn'); return; }
+  field.classList.remove('err');
+  if(!document.getElementById('e-consent').checked){ show('⚠️ Please tick the consent box.','bs-warn'); return; }
+  const name = document.getElementById('e-name').value.trim(), stops = document.getElementById('e-stops').value.trim();
+  const pax = parseInt(document.getElementById('c-pax').value,10)||1, trip = document.getElementById('c-type').value;
+  const date = document.getElementById('c-date').value, time = document.getElementById('c-time').value;
+  if(wa){ // open WhatsApp first so the browser does not block it
+    const msg = `🚐 *LAAFSTYL Shuttle estimate*
+
+📍 From: ${_pickup}
+📍 To: ${_drop}${stops?'\n➕ Stops: '+stops:''}
+📏 Distance: ${_km}km
+👥 Passengers: ${pax}
+🔄 Trip: ${trip==='return'?'Return':'One way'}
+📅 Date: ${date||'Not set'}${time?' at '+time:''}
+💰 Estimate: R${_total}${calcAfterHours()?' (after hours +30%)':''}${stops?' (direct route, stops extra)':''}
+
+Please send me this estimate.`;
+    window.open(`https://wa.me/${COORDINATOR}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+  btn.disabled = true;
+  const res = await postLead({kind:'quote', name, email: wa?'':value, phone: wa?value:'',
+    pickup:_pickup, dropoff:_drop, km:_km, pax, trip, stops, date, time,
+    website_url:document.getElementById('e-site').value, consent:true});
+  btn.disabled = false;
+  if(wa){ show('✓ WhatsApp opened with your estimate. Tap send to keep it in your chat.','bs-ok'); }
+  else if(res.ok){ show('✓ Estimate sent to '+value+' (ref '+res.ref+'). Check your spam folder if you don\'t see it.','bs-ok'); toast('Estimate emailed ✉️','ok'); }
+  else if(res.error && res.error!=='network'){ show('⚠️ '+res.error,'bs-warn'); }
+  else { show('⚠️ Couldn\'t send right now. Choose WhatsApp instead.','bs-err'); }
+}
+
 // ── OPERATING HOURS CHECK ────────────────────
 function checkHours() {
   const val = document.getElementById('b-dt').value;
@@ -945,6 +1035,17 @@ function submitBooking(){
 
   btn.disabled = true; btn.textContent = 'Opening WhatsApp…';
 
+  // Notify the coordinator + email a copy (best effort; WhatsApp flow below never depends on it)
+  const _same = s => (s||'').trim().toLowerCase();
+  const _useCalc = _km>0 && _same(pickup)===_same(_pickup) && _same(drop)===_same(_drop);
+  const _bemail = document.getElementById('b-email').value.trim();
+  postLead({kind:'booking', name, phone, email:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(_bemail)?_bemail:'',
+    pickup, dropoff:drop, when: dt ? new Date(dt).toLocaleString('en-ZA',{dateStyle:'medium',timeStyle:'short'}) : 'ASAP',
+    pax:parseInt(pax,10)||1, notes, date:dt?dt.slice(0,10):'', time:dt?dt.slice(11,16):'', km:_useCalc?_km:0, trip:_useCalc?document.getElementById('c-type').value:'oneway',
+    website_url:document.getElementById('b-site').value, consent:true}).then(r=>{
+      if(r.ok && _bemail) showBstat('✓ WhatsApp opened and a copy was emailed to you. Confirmation within 30 minutes during operating hours.','bs-ok');
+    });
+
   const msg =
 `🚐 *LAAFSTYL Shuttle Booking*
 
@@ -964,7 +1065,7 @@ Please confirm and send driver details. 🙏`;
   btn.disabled = false; btn.textContent = '📱 Book Now via WhatsApp';
 
   // Clear form
-  ['b-name','b-phone','b-pickup','b-drop','b-notes'].forEach(id => document.getElementById(id).value = '');
+  ['b-name','b-phone','b-pickup','b-drop','b-notes','b-email'].forEach(id => document.getElementById(id).value = '');
 }
 
 // ── PREFILL BOOKING FORM FROM CALC ────────────
