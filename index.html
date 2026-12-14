@@ -180,15 +180,6 @@
 
 <link rel="preload" as="image" href="/assets/shuttle-poster.jpg" fetchpriority="high">
 <noscript><style>#routePath{stroke-dasharray:none!important;stroke-dashoffset:0!important}.town,#van{opacity:1!important}
-.faq{display:grid;gap:10px;max-width:780px;margin:0 auto}
-.faq-i{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:0}
-.faq-i summary{cursor:pointer;padding:16px 18px;font-weight:600;list-style:none;min-height:44px}
-.faq-i summary::-webkit-details-marker{display:none}
-.faq-i summary::after{content:"+";float:right;color:var(--sa-gold);font-size:20px;line-height:1}
-.faq-i[open] summary::after{content:"\2212"}
-.faq-i p{padding:0 18px 16px;color:var(--muted);line-height:1.6;margin:0}
-.wa-sticky{display:none}
-@media(max-width:700px){.wa-sticky{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:50;align-items:center;justify-content:center;gap:8px;min-height:48px;background:#25D366;color:#06130b;font-weight:700;border-radius:999px;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.45)}body{padding-bottom:72px}}
 </style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -403,6 +394,18 @@ section[id]{scroll-margin-top:72px}
   .foot-in{flex-direction:column;text-align:center}
   .eco{justify-content:center}
 }
+
+/* FAQ + STICKY WHATSAPP (mobile) */
+.faq{display:grid;gap:10px;max-width:780px;margin:24px auto 0}
+.faq-i{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:0}
+.faq-i summary{position:relative;cursor:pointer;padding:16px 44px 16px 18px;font-weight:600;list-style:none;min-height:44px}
+.faq-i summary::-webkit-details-marker{display:none}
+.faq-i summary::after{content:"+";position:absolute;right:18px;top:16px;color:var(--sa-gold);font-size:20px;line-height:1}
+.faq-i[open] summary::after{content:"\2212"}
+.faq-i p{padding:0 18px 16px;color:var(--muted);line-height:1.6;margin:0}
+.wa-sticky{display:none}
+@media(max-width:700px){.wa-sticky{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:50;align-items:center;justify-content:center;gap:8px;min-height:48px;background:#25D366;color:#06130b;font-weight:700;border-radius:999px;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.45)}body{padding-bottom:72px}}
+@media(max-width:700px){.toast{left:12px;right:12px;bottom:72px;max-width:none}}
 </style>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b1bc82c0740c4eedb490aecac2579cde"}'></script><!-- cf-web-analytics -->
 </head>
@@ -547,7 +550,7 @@ section[id]{scroll-margin-top:72px}
         <div class="brow"><span>Rate per km</span><span id="b-rate">—</span></div>
         <div class="brow"><span>Base fare</span><span id="b-base">—</span></div>
         <div class="brow" id="b-min-row" style="display:none"><span>Minimum fare applied</span><span style="color:var(--sa-gold)">R80</span></div>
-        <div class="brow" id="b-pax-row" style="display:none"><span>Extra passengers</span><span id="b-pax">—</span></div>
+        <div class="brow" id="b-pax-row" style="display:none"><span>Extra passengers</span><span id="b-paxfee">—</span></div>
         <div class="brow" id="b-ret-row" style="display:none"><span>Return trip</span><span id="b-ret">—</span></div>
         <div class="brow" id="b-season-row" style="display:none"><span>On-season (+20%)</span><span id="b-season" style="color:var(--sa-gold)">—</span></div>
         <div class="brow" id="b-after-row" style="display:none"><span>After hours (+30%)</span><span id="b-after" style="color:var(--sa-gold)">—</span></div>
@@ -826,6 +829,14 @@ function onRouteInput(){
   _routeTimer = setTimeout(()=>autoCalcDistance(pickup, drop), 700); // debounce while typing
 }
 
+function clearAutoKm(){ // never leave the previous route's distance on a new route
+  if(!_kmAuto) return;
+  _kmAuto = false;
+  document.getElementById('c-km').value = '';
+  document.getElementById('c-km-auto').style.display = 'none';
+  calc();
+}
+
 async function autoCalcDistance(pickup, drop){
   const seq = ++_routeSeq; // guard against out-of-order responses
   const hint = document.getElementById('c-km-hint');
@@ -834,12 +845,14 @@ async function autoCalcDistance(pickup, drop){
     const [a, b] = await Promise.all([geocodeZA(pickup), geocodeZA(drop)]);
     if(seq!==_routeSeq) return; // a newer request superseded this one
     if(!a || !b){
+      clearAutoKm();
       hint.textContent = "Couldn't find one of those locations — paste a Google Maps pin link or enter km manually.";
       return;
     }
     const km = await routeKm(a, b);
     if(seq!==_routeSeq) return;
     if(!km){
+      clearAutoKm();
       hint.textContent = "Couldn't calculate that route — enter km manually.";
       return;
     }
@@ -850,7 +863,7 @@ async function autoCalcDistance(pickup, drop){
     hint.textContent = 'Auto-calculated from your locations — you can still adjust it manually.';
     calc();
   }catch(e){
-    if(seq===_routeSeq) hint.textContent = "Couldn't calculate that route — enter km manually.";
+    if(seq===_routeSeq){ clearAutoKm(); hint.textContent = "Couldn't calculate that route — enter km manually."; }
     console.warn('route lookup failed:', e.message);
   }
 }
@@ -900,6 +913,7 @@ function calc(){
     estEl.textContent = `Trips up to ${PAX_CAP_KM}km are limited to ${PAX_CAP_MAX} passengers`;
     bdEl.style.display = 'none';
     btn.disabled = true;
+    _total = 0;
     return;
   }
 
@@ -913,12 +927,12 @@ function calc(){
   document.getElementById('b-rate').textContent = 'R' + r + '/km';
   document.getElementById('b-base').textContent = 'R' + Math.round(km * r);
   document.getElementById('b-ret').textContent  = 'R' + retAdd;
-  document.getElementById('b-pax').textContent  = 'R' + paxAdd;
+  document.getElementById('b-paxfee').textContent  = 'R' + paxAdd;
   document.getElementById('b-tot').textContent  = 'R' + total;
   document.getElementById('b-ret-row').style.display = isRet ? '' : 'none';
   document.getElementById('b-min-row').style.display = minApplied ? '' : 'none';
   document.getElementById('b-pax-row').style.display = paxAdd>0 ? '' : 'none';
-  bdEl.style.display = '';
+  bdEl.style.display = 'block';
   btn.disabled = !(_pickup && _drop && km > 0);
 }
 
@@ -974,6 +988,7 @@ async function sendEstimate(){
   const wa = _channel==='wa';
   const field = document.getElementById(wa?'e-phone':'e-email');
   const value = field.value.trim();
+  if(_km>0 && _km<=PAX_CAP_KM && parseInt(document.getElementById('c-pax').value,10)>PAX_CAP_MAX){ show('⚠️ '+document.getElementById('c-pax-hint').textContent,'bs-warn'); return; }
   if(!_km || _km<=0 || !_pickup || !_drop || !_total){ show('⚠️ Enter pickup, drop-off and distance above first.','bs-warn'); return; }
   const valid = wa ? value.replace(/\D/g,'').length>=9 : /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(value);
   if(!valid){ field.classList.add('err'); show(wa?'⚠️ Please enter your WhatsApp number.':'⚠️ Please enter a valid email address.','bs-warn'); return; }
@@ -1101,7 +1116,7 @@ document.querySelectorAll('a[href="#book"]').forEach(a=>{
   const pad = n => String(n).padStart(2,'0');
   const v = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:00`;
   document.getElementById('b-dt').value = v;
-  document.getElementById('b-dt').min   = new Date().toISOString().slice(0,16);
+  document.getElementById('b-dt').min   = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
   checkHours();
 })();
 
