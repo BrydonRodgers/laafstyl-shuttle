@@ -105,7 +105,7 @@
       "Sunday"
      ],
      "opens": "05:00",
-     "closes": "22:00"
+     "closes": "21:00"
     }
    ],
    "priceRange": "R9 to R14 per km, minimum fare R80",
@@ -160,7 +160,7 @@
  ]
 }
 </script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which areas do you cover?", "acceptedAnswer": {"@type": "Answer", "text": "We run shuttle rides around Langebaan, Saldanha, Vredenburg, Hopefield, Malmesbury and Cape Town (airport and city). Not sure about your route? Message us on WhatsApp and we will confirm."}}, {"@type": "Question", "name": "How fast will my booking be confirmed?", "acceptedAnswer": {"@type": "Answer", "text": "We aim to confirm every booking on WhatsApp within 30 minutes during operating hours (5am to 10pm, 7 days a week), and send your driver's details."}}, {"@type": "Question", "name": "How do I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Payment is on arrival, in cash or by EFT. There is nothing to pay online and no hidden fees."}}, {"@type": "Question", "name": "How is the fare worked out?", "acceptedAnswer": {"@type": "Answer", "text": "Fares are per kilometre (R14/km up to 25 km, R11/km for 26 to 75 km, R9/km from 76 km), with a minimum fare of R80. Return trips add 30%, extra passengers add a small fixed amount, and on-season dates (1 December to 15 January, Easter and public-holiday long weekends) add 20%. The calculator above shows your exact estimate."}}, {"@type": "Question", "name": "Can I book for the same day?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. For urgent or same-day trips, message us directly on WhatsApp so we can confirm as quickly as possible."}}, {"@type": "Question", "name": "What if I need to change or cancel my booking?", "acceptedAnswer": {"@type": "Answer", "text": "Message us on the same WhatsApp chat as soon as your plans change, and we will sort it out with you."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which areas do you cover?", "acceptedAnswer": {"@type": "Answer", "text": "We run shuttle rides around Langebaan, Saldanha, Vredenburg, Hopefield, Malmesbury and Cape Town (airport and city). Not sure about your route? Message us on WhatsApp and we will confirm."}}, {"@type": "Question", "name": "How fast will my booking be confirmed?", "acceptedAnswer": {"@type": "Answer", "text": "We aim to confirm every booking on WhatsApp within 30 minutes during operating hours (5am to 9pm, 7 days a week), and send your driver's details."}}, {"@type": "Question", "name": "How do I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Payment is on arrival, in cash or by EFT. There is nothing to pay online and no hidden fees."}}, {"@type": "Question", "name": "How is the fare worked out?", "acceptedAnswer": {"@type": "Answer", "text": "Fares are per kilometre (R14/km up to 25 km, R11/km for 26 to 75 km, R9/km from 76 km), with a minimum fare of R80. Return trips add 30%, extra passengers add a small fixed amount, and on-season dates (1 December to 15 January, Easter and public-holiday long weekends) add 20%. After-hours trips (9pm to 5am) add 30% and depend on driver availability. The calculator above shows your exact estimate."}}, {"@type": "Question", "name": "Can I book for the same day?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. For urgent or same-day trips, message us directly on WhatsApp so we can confirm as quickly as possible."}}, {"@type": "Question", "name": "What if I need to change or cancel my booking?", "acceptedAnswer": {"@type": "Answer", "text": "Message us on the same WhatsApp chat as soon as your plans change, and we will sort it out with you."}}]}</script>
 
 <link rel="preload" as="image" href="/assets/shuttle-poster.jpg" fetchpriority="high">
 <noscript><style>#routePath{stroke-dasharray:none!important;stroke-dashoffset:0!important}.town,#van{opacity:1!important}
@@ -463,7 +463,7 @@ section[id]{scroll-margin-top:72px}
 <div class="trust">
   <div class="trust-i"><span aria-hidden="true">✓</span> WhatsApp confirmation within 30 min</div>
   <div class="trust-i"><span aria-hidden="true">✓</span> Transparent pricing, no hidden fees</div>
-  <div class="trust-i"><span aria-hidden="true">✓</span> Available 7 days · 5am – 10pm</div>
+  <div class="trust-i"><span aria-hidden="true">✓</span> Available 7 days · 5am – 9pm · After hours +30%</div>
   <div class="trust-i"><span aria-hidden="true">✓</span> Payment on arrival</div>
   <div class="trust-i"><span aria-hidden="true">✓</span> Based in Langebaan</div>
 </div>
@@ -489,6 +489,7 @@ section[id]{scroll-margin-top:72px}
       <div class="fr"><label class="fl" for="c-pickup">Pickup Location</label><input type="text" class="fi" id="c-pickup" placeholder="e.g. Saldanha Town Centre" oninput="onRouteInput()"></div>
       <div class="fr"><label class="fl" for="c-drop">Drop-off Location</label><input type="text" class="fi" id="c-drop" placeholder="e.g. Vredenburg Mall" oninput="onRouteInput()"></div>
       <div class="fr"><label class="fl" for="c-date">Travel date</label><input type="date" class="fi" id="c-date" onchange="calc()"><div class="hint" id="c-date-hint">On-season dates (1 Dec – 15 Jan, Easter and long weekends) are +20%.</div></div>
+      <div class="fr"><label class="fl" for="c-time">Pickup time</label><input type="time" class="fi" id="c-time" onchange="calc()"><div class="hint">After hours (9pm – 5am) is +30%.</div></div>
       <div class="fr">
         <label class="fl" for="c-km">Distance (km) <span id="c-km-auto" style="display:none;color:var(--gt);font-weight:600;text-transform:none;letter-spacing:0">· auto-calculated</span></label>
         <input type="number" class="fi" id="c-km" placeholder="Enter pickup + drop-off above, or type km directly" min="1" max="500" step="0.5" oninput="onKmManualEdit()">
@@ -524,6 +525,7 @@ section[id]{scroll-margin-top:72px}
         <div class="brow" id="b-pax-row" style="display:none"><span>Extra passengers</span><span id="b-pax">—</span></div>
         <div class="brow" id="b-ret-row" style="display:none"><span>Return trip</span><span id="b-ret">—</span></div>
         <div class="brow" id="b-season-row" style="display:none"><span>On-season (+20%)</span><span id="b-season" style="color:var(--sa-gold)">—</span></div>
+        <div class="brow" id="b-after-row" style="display:none"><span>After hours (+30%)</span><span id="b-after" style="color:var(--sa-gold)">—</span></div>
         <div class="brow tot"><span>Total</span><span id="b-tot">—</span></div>
       </div>
       <button class="btn-p" id="calc-book-btn" onclick="bookFromCalc()" disabled style="width:100%;justify-content:center;margin-top:12px">Book This Trip via WhatsApp</button>
@@ -559,7 +561,7 @@ section[id]{scroll-margin-top:72px}
     </div>
   </div>
   <div class="pricing-footer">
-    <strong>Minimum fare R80</strong> · <strong>Extra passengers</strong> (first passenger included): +R25 for trips 0–50km (max 4 passengers), +R50 for 51–100km, +R100 for 101–150km, doubling every further 50km · Payment on arrival — cash or EFT · <strong>Operating hours: 5:00am – 10:00pm daily</strong> · Return trips charged at +30% of one-way fare · <strong>On-season +20%</strong> (1 Dec – 15 Jan, Easter weekend and public-holiday long weekends); off-season at the rates above. Quotes valid for same-day bookings.
+    <strong>Minimum fare R80</strong> · <strong>Extra passengers</strong> (first passenger included): +R25 for trips 0–50km (max 4 passengers), +R50 for 51–100km, +R100 for 101–150km, doubling every further 50km · Payment on arrival — cash or EFT · <strong>Standard hours: 5:00am – 9:00pm daily</strong> · <strong>After hours (9pm – 5am) +30%</strong> · Return trips charged at +30% of one-way fare · <strong>On-season +20%</strong> (1 Dec – 15 Jan, Easter weekend and public-holiday long weekends); off-season at the rates above. Quotes valid for same-day bookings.
   </div>
 </section>
 
@@ -575,7 +577,7 @@ section[id]{scroll-margin-top:72px}
     <div class="step"><div class="step-n">4</div><div class="step-t">Enjoy the Ride</div><div class="step-d">Driver arrives on time. Pay on arrival — cash or EFT.</div></div>
   </div>
   <div class="confirm-notice">
-    ⏱️ <strong>Confirmation time:</strong> We aim to confirm all bookings within <strong>30 minutes</strong> during operating hours (5am – 10pm). For urgent or same-day trips, <a href="https://wa.me/27636691391?text=Hi%2C+I+need+an+urgent+shuttle" target="_blank" style="color:var(--gt)">message us directly on WhatsApp</a>.
+    ⏱️ <strong>Confirmation time:</strong> We aim to confirm all bookings within <strong>30 minutes</strong> during operating hours (5am – 9pm). For urgent or same-day trips, <a href="https://wa.me/27636691391?text=Hi%2C+I+need+an+urgent+shuttle" target="_blank" style="color:var(--gt)">message us directly on WhatsApp</a>.
   </div>
 </section>
 
@@ -594,7 +596,7 @@ section[id]{scroll-margin-top:72px}
       <div class="fr">
         <label class="fl" for="b-dt">Date &amp; Time</label>
         <input type="datetime-local" class="fi" id="b-dt" onchange="checkHours()">
-        <div class="hours-warn" id="hours-warn">⚠️ This time is outside our operating hours (5am – 10pm). Please choose a time within those hours, or <a href="https://wa.me/27636691391" target="_blank" style="color:var(--sa-gold)">contact us directly</a> to arrange.</div>
+        <div class="hours-warn" id="hours-warn">🌙 After-hours time (9pm – 5am): +30% applies, subject to driver availability. <a href="https://wa.me/27636691391" target="_blank" style="color:var(--sa-gold)">Contact us</a> to confirm.</div>
       </div>
       <div class="fr"><label class="fl" for="b-pax">Passengers</label>
         <select class="fs" id="b-pax">
@@ -612,7 +614,7 @@ section[id]{scroll-margin-top:72px}
 </section>
 <section class="sec" id="faq">
   <h2 class="stitle">Frequently asked questions</h2>
-  <div class="faq"><details class="faq-i"><summary>Which areas do you cover?</summary><p>We run shuttle rides around Langebaan, Saldanha, Vredenburg, Hopefield, Malmesbury and Cape Town (airport and city). Not sure about your route? Message us on WhatsApp and we will confirm.</p></details><details class="faq-i"><summary>How fast will my booking be confirmed?</summary><p>We aim to confirm every booking on WhatsApp within 30 minutes during operating hours (5am to 10pm, 7 days a week), and send your driver&#x27;s details.</p></details><details class="faq-i"><summary>How do I pay?</summary><p>Payment is on arrival, in cash or by EFT. There is nothing to pay online and no hidden fees.</p></details><details class="faq-i"><summary>How is the fare worked out?</summary><p>Fares are per kilometre (R14/km up to 25 km, R11/km for 26 to 75 km, R9/km from 76 km), with a minimum fare of R80. Return trips add 30%, extra passengers add a small fixed amount, and on-season dates (1 December to 15 January, Easter and public-holiday long weekends) add 20%. The calculator above shows your exact estimate.</p></details><details class="faq-i"><summary>Can I book for the same day?</summary><p>Yes. For urgent or same-day trips, message us directly on WhatsApp so we can confirm as quickly as possible.</p></details><details class="faq-i"><summary>What if I need to change or cancel my booking?</summary><p>Message us on the same WhatsApp chat as soon as your plans change, and we will sort it out with you.</p></details></div>
+  <div class="faq"><details class="faq-i"><summary>Which areas do you cover?</summary><p>We run shuttle rides around Langebaan, Saldanha, Vredenburg, Hopefield, Malmesbury and Cape Town (airport and city). Not sure about your route? Message us on WhatsApp and we will confirm.</p></details><details class="faq-i"><summary>How fast will my booking be confirmed?</summary><p>We aim to confirm every booking on WhatsApp within 30 minutes during operating hours (5am to 9pm, 7 days a week), and send your driver&#x27;s details.</p></details><details class="faq-i"><summary>How do I pay?</summary><p>Payment is on arrival, in cash or by EFT. There is nothing to pay online and no hidden fees.</p></details><details class="faq-i"><summary>How is the fare worked out?</summary><p>Fares are per kilometre (R14/km up to 25 km, R11/km for 26 to 75 km, R9/km from 76 km), with a minimum fare of R80. Return trips add 30%, extra passengers add a small fixed amount, and on-season dates (1 December to 15 January, Easter and public-holiday long weekends) add 20%. After-hours trips (9pm to 5am) add 30% and depend on driver availability. The calculator above shows your exact estimate.</p></details><details class="faq-i"><summary>Can I book for the same day?</summary><p>Yes. For urgent or same-day trips, message us directly on WhatsApp so we can confirm as quickly as possible.</p></details><details class="faq-i"><summary>What if I need to change or cancel my booking?</summary><p>Message us on the same WhatsApp chat as soon as your plans change, and we will sort it out with you.</p></details></div>
 </section>
 
 </main>
@@ -809,6 +811,11 @@ async function autoCalcDistance(pickup, drop){
   }
 }
 
+// After hours: 9pm to 5am
+const AFTER_UPLIFT = 0.3;
+function isAfterHour(h){ return h>=21 || h<5; }
+function calcAfterHours(){ const t=document.getElementById('c-time').value; return !!t && isAfterHour(parseInt(t,10)); }
+
 function calc(){
   const km     = parseFloat(document.getElementById('c-km').value)||0;
   const isRet  = document.getElementById('c-type').value==='return';
@@ -839,7 +846,9 @@ function calc(){
   const onSeason = isOnSeason(travelDate());
   const sub     = base + retAdd + paxAdd;
   const seasonAdd = onSeason ? Math.round(sub * SEASON_UPLIFT) : 0;
-  const total   = Math.floor((sub + seasonAdd) / 10) * 10; // round down to nearest R10
+  const after     = calcAfterHours();
+  const afterAdd  = after ? Math.round(sub * AFTER_UPLIFT) : 0;
+  const total   = Math.floor((sub + seasonAdd + afterAdd) / 10) * 10; // round down to nearest R10
   _total = total; _onSeason = onSeason;
 
   if(overPaxLimit){
@@ -851,7 +860,9 @@ function calc(){
   }
 
   amtEl.textContent = 'R' + total;
-  estEl.textContent = `${km}km · R${r}/km${pax>1?' · '+pax+' passengers':''} · ${onSeason?'on-season':'off-season'}`;
+  estEl.textContent = `${km}km · R${r}/km${pax>1?' · '+pax+' passengers':''} · ${onSeason?'on-season':'off-season'}${after?' · after hours':''}`;
+  document.getElementById('b-after').textContent = 'R' + afterAdd;
+  document.getElementById('b-after-row').style.display = after ? '' : 'none';
   document.getElementById('b-season').textContent = 'R' + seasonAdd;
   document.getElementById('b-season-row').style.display = onSeason ? '' : 'none';
   document.getElementById('b-km').textContent   = km + ' km';
@@ -881,6 +892,7 @@ function bookFromCalc(){
 👥 Passengers: ${pax}
 🔄 Trip: ${type==='return'?'Return':'One way'}
 📅 Date: ${document.getElementById('c-date').value||'Not set'} (${_onSeason?'on-season':'off-season'})
+🕒 Time: ${document.getElementById('c-time').value||'Not set'}${calcAfterHours()?' (after hours +30%)':''}
 💰 Estimated fare: R${_total}
 
 Please confirm this booking.`;
@@ -895,7 +907,7 @@ function checkHours() {
   if (!val) { warn.style.display = 'none'; return; }
   const dt = new Date(val);
   const hour = dt.getHours();
-  const isOutside = hour < 5 || hour >= 22;
+  const isOutside = isAfterHour(hour);
   warn.style.display = isOutside ? 'block' : 'none';
 }
 
@@ -923,11 +935,11 @@ function submitBooking(){
     toast('Please complete all required fields','bad'); return;
   }
 
-  // Warn about outside hours but don't block
+  // Flag after-hours times but don't block
   if (dt) {
     const hour = new Date(dt).getHours();
-    if (hour < 5 || hour >= 22) {
-      toast('Note: requested time is outside operating hours (5am–10pm)', 'warn');
+    if (isAfterHour(hour)) {
+      toast('Note: after-hours rate (+30%) applies from 9pm to 5am', 'warn');
     }
   }
 
@@ -941,7 +953,7 @@ function submitBooking(){
 📍 From: ${pickup}
 📍 To: ${drop}
 🗓️ Date/Time: ${dt ? new Date(dt).toLocaleString('en-ZA',{dateStyle:'medium',timeStyle:'short'}) : 'ASAP'}
-👥 Passengers: ${pax}${notes?'\n📝 Notes: '+notes:''}
+👥 Passengers: ${pax}${dt && isAfterHour(new Date(dt).getHours())?'\n🌙 After-hours rate (+30%) applies':''}${notes?'\n📝 Notes: '+notes:''}
 
 Please confirm and send driver details. 🙏`;
 
